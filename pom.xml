@@ -45,6 +45,7 @@
     <module>modules/spark-4.0_2.13</module>
     <module>modules/spark-4.1_2.13</module>
     <module>modules/spark-4.2_2.13</module>
+    <module>modules/spark-4.3_2.13</module>
   </modules>
 
   <properties>
