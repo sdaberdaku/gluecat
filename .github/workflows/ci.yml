@@ -38,8 +38,14 @@ jobs:
         # github.event_name cannot tell a workflow_call apart: in a called workflow it is the caller's event.
         run: echo "matrix=$(jq -c '[.[] | select(${{ (github.event_name == 'pull_request' || inputs.full) && 'true' || '.smoke' }})]' matrix.json)" >> "$GITHUB_OUTPUT"
 
-  test:
+  # Fills one Maven cache per module before the rows start, so that they do not all download from Maven Central at
+  # once; see deps.yml. The rows only restore: a cache key cannot be written twice.
+  deps:
     needs: plan
+    uses: ./.github/workflows/deps.yml
+
+  test:
+    needs: [plan, deps]
     name: ${{ matrix.module }} spark-${{ matrix.spark }} delta-${{ matrix.delta }} jdk-${{ matrix.jdk }}
     runs-on: ubuntu-latest
     strategy:
@@ -59,7 +65,15 @@ jobs:
         with:
           distribution: temurin
           java-version: ${{ matrix.jdk }}
-          cache: maven
+      - uses: actions/cache/restore@v6
+        with:
+          path: |
+            ~/.m2/repository
+            ~/.m2/wrapper
+          key: ${{ fromJson(needs.deps.outputs.keys)[matrix.module] }}
+          restore-keys: |
+            ${{ fromJson(needs.deps.outputs.keys)[matrix.module] }}-
+            maven-${{ matrix.module }}-
       - env:
           DELTA_ARTIFACT: ${{ matrix.deltaArtifact }}
         run: ./mvnw -B -ntp -pl modules/${{ matrix.module }} -Dspark.version=${{ matrix.spark }} -Ddelta.version=${{ matrix.delta }} ${DELTA_ARTIFACT:+-Ddelta.artifact=$DELTA_ARTIFACT} verify
@@ -67,7 +81,7 @@ jobs:
   # Trino and Spark 4.1 with the Glue Hive client read gluecat's Glue entries, and gluecat reads theirs, on the
   # containers of docker/docker-compose.yml.
   compat:
-    needs: plan
+    needs: [plan, deps]
     runs-on: ubuntu-latest
     timeout-minutes: 20
     steps:
@@ -76,7 +90,15 @@ jobs:
         with:
           distribution: temurin
           java-version: 21
-          cache: maven
+      - uses: actions/cache/restore@v6
+        with:
+          path: |
+            ~/.m2/repository
+            ~/.m2/wrapper
+          key: ${{ fromJson(needs.deps.outputs.keys)['spark-4.1_2.13'] }}
+          restore-keys: |
+            ${{ fromJson(needs.deps.outputs.keys)['spark-4.1_2.13'] }}-
+            maven-spark-4.1_2.13-
       - run: mkdir -m 0777 -p /tmp/gluecat-compat && docker compose -f docker/docker-compose.yml up -d --wait
       - env:
           TRINO_URL: jdbc:trino://localhost:8080
