@@ -1,5 +1,10 @@
 # Changelog
 
+## Unreleased
+
+- Add `gluecat-spark-4.3_2.13` for Spark 4.3.0 with Delta 4.5.0. It is built and tested against AWS SDK 2.35.4, the
+  version that `hadoop-aws` 3.5.0 depends on; the other artifacts stay on 2.24.6.
+
 ## 1.1.1 - 2026-11-11
 
 - `CREATE OR REPLACE TABLE` without `AS SELECT` on an existing Delta table replaces it: the table is emptied and

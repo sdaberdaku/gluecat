@@ -290,4 +290,4 @@ The exact wording varies by service and SDK version.
 | S3: `403 AccessDenied` on `s3a://bucket-b/...` | The role's S3 policy or the bucket policy does not allow the request, or the bucket was first opened through another route (see the cache rule in section 5). |
 | S3: `301 Moved Permanently` or `PermanentRedirect` | S3A is pinned to another region than the bucket's, or a custom endpoint names none. Set `hadoop.fs.s3a.endpoint.region` to the bucket's region, or remove the pin. |
 | `ExpiredToken` or `The security token included in the request is expired` | The session ended and could not be refreshed, or a static key under `hadoop.*` expired. Prefer roles. |
-| `http-client.type '<type>' needs software.amazon.awssdk:<artifact> on the classpath (missing class <class>)` | Add `apache-client` or `url-connection-client` (2.24.6) to the classpath. |
+| `http-client.type '<type>' needs software.amazon.awssdk:<artifact> on the classpath (missing class <class>)` | Add `apache-client` or `url-connection-client` (2.24.6; 2.35.4 on Spark 4.3) to the classpath. |
