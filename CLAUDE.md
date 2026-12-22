@@ -25,7 +25,8 @@ reads other data-source tables, without the Hive metastore client. Works as a na
   module has a row on its own versions). `scripts/discover-ignore.txt` declines updates; the end-to-end tests of the
   scripts run on the frozen tree in `tests/scripts/fixtures/repo`. Run them with
   `python -m unittest discover -s tests/scripts`.
-- The AWS SDK v2 (`glue`, `sts`) is `provided` at version 2.24.6; the jar contains no SDK classes.
+- The AWS SDK v2 (`glue`, `sts`) is `provided` at version 2.24.6 (2.35.4 in the Spark 4.3 module, property
+  `aws.sdk.version`); the jar contains no SDK classes.
 
 ## Commands
 

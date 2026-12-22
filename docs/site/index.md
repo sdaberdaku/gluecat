@@ -37,8 +37,9 @@ One artifact per Spark minor version and Scala version, group `io.github.sdaberd
 | `gluecat-spark-3.5_2.12` | 3.5.3 and later 3.5 | 2.12 | 8 | 8, 11, 17 | 3.3.3 |
 | `gluecat-spark-3.5_2.13` | 3.5.3 and later 3.5 | 2.13 | 8 | 8, 11, 17 | 3.3.3 |
 | `gluecat-spark-4.0_2.13` | 4.0.x | 2.13 | 17 | 17, 21 | 4.0.1, 4.1.0, 4.2.0, 4.3.1, 4.4.1 |
-| `gluecat-spark-4.1_2.13` | 4.1.x | 2.13 | 17 | 17, 21 | 4.1.0 and 4.2.0 (on Spark 4.1.1), 4.3.1, 4.4.1 |
-| `gluecat-spark-4.2_2.13` | 4.2.x | 2.13 | 17 | 17, 21, 25 | 4.4.1 |
+| `gluecat-spark-4.1_2.13` | 4.1.x | 2.13 | 17 | 17, 21 | 4.1.0 and 4.2.0 (on Spark 4.1.1), 4.3.1, 4.4.1, 4.5.0 |
+| `gluecat-spark-4.2_2.13` | 4.2.x | 2.13 | 17 | 17, 21, 25 | 4.4.1, 4.5.0 |
+| `gluecat-spark-4.3_2.13` | 4.3.x | 2.13 | 17 | 17, 21, 25 | 4.5.0 |
 <!-- artifacts:end -->
 
 Spark 3.5.0 to 3.5.2 are not supported: they reject the tables this catalog returns for non-Delta data, and

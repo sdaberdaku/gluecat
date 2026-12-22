@@ -17,8 +17,13 @@
   {"module": "spark-4.1_2.13", "spark": "4.1.1", "delta": "4.2.0", "jdk": "17", "smoke": false, "deltaArtifact": "delta-spark_2.13"},
   {"module": "spark-4.1_2.13", "spark": "4.1.4", "delta": "4.3.1", "jdk": "17", "smoke": false, "deltaArtifact": "delta-spark_2.13"},
   {"module": "spark-4.1_2.13", "spark": "4.1.4", "delta": "4.4.1", "jdk": "17", "smoke": false},
-  {"module": "spark-4.1_2.13", "spark": "4.1.4", "delta": "4.4.1", "jdk": "21", "smoke": true},
-  {"module": "spark-4.2_2.13", "spark": "4.2.1", "delta": "4.4.1", "jdk": "17", "smoke": true},
-  {"module": "spark-4.2_2.13", "spark": "4.2.1", "delta": "4.4.1", "jdk": "21", "smoke": false},
-  {"module": "spark-4.2_2.13", "spark": "4.2.1", "delta": "4.4.1", "jdk": "25", "smoke": true}
+  {"module": "spark-4.1_2.13", "spark": "4.1.4", "delta": "4.5.0", "jdk": "17", "smoke": false},
+  {"module": "spark-4.1_2.13", "spark": "4.1.4", "delta": "4.5.0", "jdk": "21", "smoke": true},
+  {"module": "spark-4.2_2.13", "spark": "4.2.1", "delta": "4.4.1", "jdk": "17", "smoke": false},
+  {"module": "spark-4.2_2.13", "spark": "4.2.1", "delta": "4.5.0", "jdk": "17", "smoke": true},
+  {"module": "spark-4.2_2.13", "spark": "4.2.1", "delta": "4.5.0", "jdk": "21", "smoke": false},
+  {"module": "spark-4.2_2.13", "spark": "4.2.1", "delta": "4.5.0", "jdk": "25", "smoke": true},
+  {"module": "spark-4.3_2.13", "spark": "4.3.0", "delta": "4.5.0", "jdk": "17", "smoke": true},
+  {"module": "spark-4.3_2.13", "spark": "4.3.0", "delta": "4.5.0", "jdk": "21", "smoke": false},
+  {"module": "spark-4.3_2.13", "spark": "4.3.0", "delta": "4.5.0", "jdk": "25", "smoke": true}
 ]
