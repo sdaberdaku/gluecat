@@ -1,9 +1,11 @@
 # Changelog
 
-## Unreleased
+## 1.2.0 - 2026-12-22
 
 - Add `gluecat-spark-4.3_2.13` for Spark 4.3.0 with Delta 4.5.0. It is built and tested against AWS SDK 2.35.4, the
   version that `hadoop-aws` 3.5.0 depends on; the other artifacts stay on 2.24.6.
+- Delta 4.5.0 is tested on Spark 4.1 and 4.2, and those two artifacts are built against it (was 4.4.1).
+- The Spark 3.5 artifacts are built and tested against Spark 3.5.10 (was 3.5.9).
 
 ## 1.1.1 - 2026-11-11
 
