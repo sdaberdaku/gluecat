@@ -44,8 +44,9 @@ reads other data-source tables, without the Hive metastore client. Works as a na
   check of the `main` branch protection) and on dispatch with `full=true`; nothing runs on pushes to `main`. On a draft
   pull request nothing runs and `ci-ok` is red; marking it ready for review starts the run.
 - `deps.yml` fills one Maven cache per module (`~/.m2`; the key is a hash of the root POM, the module POM,
-  `matrix.json` and the wrapper properties). `ci.yml` calls it before the rows, which only restore. It also runs on
-  `main` when those files change and once a week, because pull requests read the caches of `main`.
+  `matrix.json`, the wrapper properties and `deps.yml`). `ci.yml` calls it before the rows, which only restore. It
+  also runs on `main` when those files change and once a week, because pull requests read the caches of `main`. Its
+  build runs `BuildSmokeSuite` only, so that Maven also downloads the test runner.
 - Release: pushing a tag `vX.Y.Z` runs `release.yml` (full matrix, then one Central deployment of every module and
   a GitHub Release). Local check without publishing: `./mvnw -Prelease -DskipTests -DskipITs -Dgpg.skip=true package`
   (sources and scaladoc jars per module).

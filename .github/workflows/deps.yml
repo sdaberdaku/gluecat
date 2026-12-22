@@ -30,12 +30,13 @@ jobs:
     steps:
       - uses: actions/checkout@v7
       - id: keys
-        # A module's key changes with every file that decides what its builds download.
+        # A module's key changes with every file that decides what its builds download, this one included.
         run: |
           set -euo pipefail
           keys='{}'
           for module in $(jq -r '[.[].module] | unique | .[]' matrix.json); do
-            hash=$(cat pom.xml "modules/$module/pom.xml" matrix.json .mvn/wrapper/maven-wrapper.properties | sha256sum | cut -c1-16)
+            hash=$(cat pom.xml "modules/$module/pom.xml" matrix.json .mvn/wrapper/maven-wrapper.properties \
+              .github/workflows/deps.yml | sha256sum | cut -c1-16)
             keys=$(jq -c --arg m "$module" --arg k "maven-$module-$hash" '.[$m] = $k' <<<"$keys")
           done
           echo "keys=$keys" >> "$GITHUB_OUTPUT"
@@ -71,7 +72,8 @@ jobs:
           restore-keys: |
             ${{ env.KEY }}-
             ${{ github.ref != 'refs/heads/main' && format('maven-{0}-', matrix.module) || '' }}
-      # Builds the module without tests on every Spark and Delta version that its matrix rows use.
+      # Builds the module on every Spark and Delta version that its matrix rows use. One small unit test runs, because
+      # Maven downloads the Surefire provider and the JUnit Platform only when a test runs; Failsafe uses the same ones.
       - if: steps.m2.outputs.cache-hit != 'true'
         env:
           MODULE: ${{ matrix.module }}
@@ -80,7 +82,7 @@ jobs:
           jq -r --arg m "$MODULE" '[.[] | select(.module == $m) | [.spark, .delta, .deltaArtifact // ""]] | unique | .[] | @tsv' matrix.json |
             while IFS=$'\t' read -r spark delta artifact; do
               ./mvnw -B -ntp -pl "modules/$MODULE" -Dspark.version="$spark" -Ddelta.version="$delta" \
-                ${artifact:+-Ddelta.artifact="$artifact"} -DskipTests -DskipITs verify </dev/null
+                ${artifact:+-Ddelta.artifact="$artifact"} -Dtest=BuildSmokeSuite -DskipITs verify </dev/null
             done
       # A failed attempt saves too, under its own key, so that the next one continues from what was downloaded.
       - if: always() && steps.m2.outputs.cache-hit != 'true'
