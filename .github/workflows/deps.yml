@@ -1,0 +1,92 @@
+name: deps
+
+# Downloads the Maven dependencies of every module once and stores them in the Actions cache, one cache per module.
+# ci.yml calls this before its matrix, so the rows restore a filled ~/.m2 and do not each ask Maven Central for the
+# same artifacts: Central answers a burst of cold builds with 429 (https://central.sonatype.org/faq/429-error/).
+# A pull request can read only the caches of its own branch and of `main`, so this also runs on `main` when the
+# dependencies change, and once a week, because a cache that nothing reads for seven days is removed.
+on:
+  push:
+    branches: [main]
+    paths: [pom.xml, "modules/*/pom.xml", matrix.json, .mvn/wrapper/maven-wrapper.properties, .github/workflows/deps.yml]
+  schedule:
+    - cron: "0 3 * * 0"
+  workflow_dispatch:
+  workflow_call:
+    outputs:
+      keys:
+        description: JSON object that maps a module name to the cache key of its ~/.m2
+        value: ${{ jobs.keys.outputs.keys }}
+
+permissions:
+  contents: read
+
+jobs:
+  keys:
+    runs-on: ubuntu-latest
+    outputs:
+      keys: ${{ steps.keys.outputs.keys }}
+      modules: ${{ steps.keys.outputs.modules }}
+    steps:
+      - uses: actions/checkout@v7
+      - id: keys
+        # A module's key changes with every file that decides what its builds download.
+        run: |
+          set -euo pipefail
+          keys='{}'
+          for module in $(jq -r '[.[].module] | unique | .[]' matrix.json); do
+            hash=$(cat pom.xml "modules/$module/pom.xml" matrix.json .mvn/wrapper/maven-wrapper.properties | sha256sum | cut -c1-16)
+            keys=$(jq -c --arg m "$module" --arg k "maven-$module-$hash" '.[$m] = $k' <<<"$keys")
+          done
+          echo "keys=$keys" >> "$GITHUB_OUTPUT"
+          echo "modules=$(jq -c keys <<<"$keys")" >> "$GITHUB_OUTPUT"
+
+  seed:
+    needs: keys
+    name: seed ${{ matrix.module }}
+    runs-on: ubuntu-latest
+    # A failed download here must not stop the tests: the rows then download what is missing.
+    continue-on-error: true
+    strategy:
+      fail-fast: false
+      matrix:
+        module: ${{ fromJson(needs.keys.outputs.modules) }}
+    env:
+      KEY: ${{ fromJson(needs.keys.outputs.keys)[matrix.module] }}
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: 21
+      - id: m2
+        uses: actions/cache/restore@v6
+        with:
+          path: |
+            ~/.m2/repository
+            ~/.m2/wrapper
+          # After the exact key: a cache that a failed attempt on the same files left behind, then the newest cache of
+          # the module. `main` does not take the last one, so its caches never collect the artifacts of old versions.
+          key: ${{ env.KEY }}
+          restore-keys: |
+            ${{ env.KEY }}-
+            ${{ github.ref != 'refs/heads/main' && format('maven-{0}-', matrix.module) || '' }}
+      # Builds the module without tests on every Spark and Delta version that its matrix rows use.
+      - if: steps.m2.outputs.cache-hit != 'true'
+        env:
+          MODULE: ${{ matrix.module }}
+        run: |
+          set -euo pipefail
+          jq -r --arg m "$MODULE" '[.[] | select(.module == $m) | [.spark, .delta, .deltaArtifact // ""]] | unique | .[] | @tsv' matrix.json |
+            while IFS=$'\t' read -r spark delta artifact; do
+              ./mvnw -B -ntp -pl "modules/$MODULE" -Dspark.version="$spark" -Ddelta.version="$delta" \
+                ${artifact:+-Ddelta.artifact="$artifact"} -DskipTests -DskipITs verify </dev/null
+            done
+      # A failed attempt saves too, under its own key, so that the next one continues from what was downloaded.
+      - if: always() && steps.m2.outputs.cache-hit != 'true'
+        uses: actions/cache/save@v6
+        with:
+          path: |
+            ~/.m2/repository
+            ~/.m2/wrapper
+          key: ${{ job.status == 'success' && env.KEY || format('{0}-partial-{1}-{2}', env.KEY, github.run_id, github.run_attempt) }}

@@ -13,6 +13,11 @@ JDK 17 or later builds every module (CI builds the Scaladoc on JDK 17; only the 
   `ci-ok` is red; marking the pull request ready for review starts the run. Pushes to `main` run no tests (the merged
   tree is the one the pull request tested; `pages.yml` publishes the site). `workflow_dispatch` with `full=false` runs
   the smoke rows only.
+- Maven dependencies come from the Actions cache. `deps.yml` builds each module once without tests, on every Spark
+  and Delta version of its rows, and saves one cache per module; the rows restore it. Without it every row downloads
+  from Maven Central at the same time, and Central answers that with 429. `deps.yml` also runs on `main` when a POM,
+  `matrix.json` or the Maven wrapper changes and once a week, because a pull request can read only its own caches and
+  those of `main`, and an unused cache is removed after seven days.
 - The AWS SDK v2 modules `glue` and `sts` are `provided` dependencies: the jar contains no SDK classes, and the
   published POM (the module's own `pom.xml`) lists them as `provided` and nothing from the SDK at compile or runtime
   scope (`PackagingIT` and `PublishedPomSuite` check both).
