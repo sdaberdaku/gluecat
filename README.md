@@ -66,7 +66,7 @@ gluecat needs the AWS SDK v2 modules `glue` and `sts` on the Spark classpath; th
 - Spark 3.5 (Hadoop 3.3, whose S3A uses SDK v1): add them yourself, for example
   `--packages software.amazon.awssdk:glue:2.24.6,software.amazon.awssdk:sts:2.24.6`.
 - Spark 4.x: when `hadoop-aws` (S3A) is on the classpath, the `software.amazon.awssdk:bundle` it depends on already
-  contains both. Otherwise add them as for Spark 3.5.
+  contains both. Otherwise add them as for Spark 3.5 (version 2.35.4 on Spark 4.3).
 
 <!-- example:start -->
 Example for Spark 4.1 with Delta 4.5.0 and S3A: `hadoop-aws` (the same version as the Hadoop jars in your Spark distribution, `<hadoop-version>` below; `ls $SPARK_HOME/jars/hadoop-client-api-*.jar` shows it) brings the SDK bundle, and mapping `s3://` to S3A keeps the table locations in Glue as `s3://`, the form Athena reads:
@@ -192,7 +192,9 @@ also works without a role if that account's Glue resource policy allows the call
 ### AWS SDK
 
 gluecat is built and tested against SDK 2.24.6, the `bundle` version that `hadoop-aws` 3.4.1 depends on (Hadoop 3.4.1
-is the oldest Hadoop that a supported Spark 4.x line bundles). `glue` and `sts` are `provided` dependencies, as in
+is the oldest Hadoop that a supported Spark 4.x line bundles). The Spark 4.3 artifact is built and tested against
+SDK 2.35.4, the `bundle` version of `hadoop-aws` 3.5.0: Spark 4.3 bundles Hadoop 3.5.0, and its S3A does not start
+on 2.24.6. `glue` and `sts` are `provided` dependencies, as in
 Iceberg's `iceberg-aws`. Newer 2.x versions on the classpath are expected to work, since the SDK keeps backward
 compatibility within 2.x, but CI does not test them; older versions are not supported. gluecat sets the standard
 retry mode (3 attempts), which overrides `AWS_RETRY_MODE` (the SDK's own default is the legacy mode), and otherwise

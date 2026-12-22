@@ -24,6 +24,8 @@
     <delta.artifact>delta-spark_4.3_2.13</delta.artifact>
     <java.release>17</java.release>
     <hadoop.aws.version>3.5.0</hadoop.aws.version>
+    <!-- The SDK that hadoop-aws 3.5.0 depends on; its S3A fails to initialize on 2.24.6. -->
+    <aws.sdk.version>2.35.4</aws.sdk.version>
   </properties>
 
   <dependencies>

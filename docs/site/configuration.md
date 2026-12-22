@@ -50,7 +50,7 @@ that names the database and the `glue.id`.
   `http-client.apache.` and `http-client.urlconnection.` without a type are an error at `initialize`.
 - A key for the other client type than the selected one is ignored with a warning.
 - The clients are optional dependencies: add `software.amazon.awssdk:apache-client` or
-  `software.amazon.awssdk:url-connection-client` (2.24.6) to the classpath. Selecting a type whose jar is missing
+  `software.amazon.awssdk:url-connection-client` (2.24.6; 2.35.4 on Spark 4.3) to the classpath. Selecting a type whose jar is missing
   fails at `initialize` with a message naming the artifact and the missing class.
 
 ## Per-table Hadoop options
@@ -163,7 +163,9 @@ also works without a role if that account's Glue resource policy allows the call
 ## AWS SDK
 
 gluecat is built and tested against SDK 2.24.6, the `bundle` version that `hadoop-aws` 3.4.1 depends on (Hadoop 3.4.1
-is the oldest Hadoop that a supported Spark 4.x line bundles). `glue` and `sts` are `provided` dependencies, as in
+is the oldest Hadoop that a supported Spark 4.x line bundles). The Spark 4.3 artifact is built and tested against
+SDK 2.35.4, the `bundle` version of `hadoop-aws` 3.5.0: Spark 4.3 bundles Hadoop 3.5.0, and its S3A does not start
+on 2.24.6. `glue` and `sts` are `provided` dependencies, as in
 Iceberg's `iceberg-aws`; `apache-client` and `url-connection-client` are optional ones. Newer 2.x versions on the
 classpath are expected to work, since the SDK keeps backward compatibility within 2.x, but CI does not test them;
 older versions are not supported.

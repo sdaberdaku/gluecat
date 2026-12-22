@@ -7,7 +7,7 @@ gluecat needs the AWS SDK v2 modules `glue` and `sts` on the Spark classpath; th
 - Spark 3.5 (Hadoop 3.3, whose S3A uses SDK v1): add them yourself, for example
   `--packages software.amazon.awssdk:glue:2.24.6,software.amazon.awssdk:sts:2.24.6`.
 - Spark 4.x: when `hadoop-aws` (S3A) is on the classpath, the `software.amazon.awssdk:bundle` it depends on already
-  contains both. Otherwise add them as for Spark 3.5.
+  contains both. Otherwise add them as for Spark 3.5 (version 2.35.4 on Spark 4.3).
 
 <!-- example:start -->
 Example for Spark 4.1 with Delta 4.5.0 and S3A: `hadoop-aws` (the same version as the Hadoop jars in your Spark distribution, `<hadoop-version>` below; `ls $SPARK_HOME/jars/hadoop-client-api-*.jar` shows it) brings the SDK bundle, and mapping `s3://` to S3A keeps the table locations in Glue as `s3://`, the form Athena reads:

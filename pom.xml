@@ -56,6 +56,9 @@
     <scala.binary.version>2.13</scala.binary.version>
     <!-- Delta publishes Spark-4.0 builds as delta-spark_4.0_2.13 from 4.1.0; that module overrides this. -->
     <delta.artifact>delta-spark_${scala.binary.version}</delta.artifact>
+    <!-- The SDK that hadoop-aws 3.4.1 depends on. A module whose Spark line bundles a newer Hadoop overrides this
+         with that hadoop-aws version's SDK, since S3A does not run on an older one. -->
+    <aws.sdk.version>2.24.6</aws.sdk.version>
   </properties>
 
   <dependencyManagement>
@@ -63,7 +66,7 @@
       <dependency>
         <groupId>software.amazon.awssdk</groupId>
         <artifactId>bom</artifactId>
-        <version>2.24.6</version>
+        <version>${aws.sdk.version}</version>
         <type>pom</type>
         <scope>import</scope>
       </dependency>
